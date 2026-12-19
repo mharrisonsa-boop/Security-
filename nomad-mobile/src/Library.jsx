@@ -103,11 +103,13 @@ export default function Library({ files, refresh, onOpen }) {
                   <li key={i.file}>
                     <div className="grow">
                       <b>{i.title}</b>
-                      <span className="muted">{i.description} · {i.size_mb} MB</span>
+                      <span className="muted">{i.description}{i.size_mb ? ` · ${i.size_mb} MB` : ''}</span>
                       {b && <progress value={b.pct ?? undefined} max="100" />}
                     </div>
                     {have.has(i.file) ? (
                       <span className="ok">Saved</span>
+                    ) : !i.url ? (
+                      <span className="muted">Coming soon</span>
                     ) : b ? (
                       <button className="ghost" onClick={() => b.abort?.abort()}>Stop</button>
                     ) : (
