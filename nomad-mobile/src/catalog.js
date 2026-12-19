@@ -5,8 +5,8 @@ import wikipedia from '../collections/wikipedia.json'
 
 const MAX_MB = 1000 // keeps each download phone-sized; bigger books are left out
 const fileName = (url) => url.split('/').pop()
-// Starter books are copied onto our own release, so the phone can download them.
-const BOOKS_BASE = 'https://github.com/mharrisonsa-boop/Security-/releases/download/books/'
+// Starter books are served from Cloudflare R2, which allows the app's site to download them.
+const BOOKS_BASE = 'https://pub-9d74e5cfa3ec43e7a65d4eef220b0010.r2.dev/'
 const MIRRORED = ['zimgit-medicine_en_2024-08.zim', 'wikipedia_en_top_mini_2026-06.zim']
 const item = (r) => {
   const file = fileName(r.url)
