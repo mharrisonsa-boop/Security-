@@ -3,7 +3,7 @@
 import categories from '../collections/kiwix-categories.json'
 import wikipedia from '../collections/wikipedia.json'
 
-const MAX_MB = 4000
+const MAX_MB = 1000 // keeps each download phone-sized; bigger books are left out
 const fileName = (url) => url.split('/').pop()
 const item = (r) => ({ ...r, file: fileName(r.url) })
 
