@@ -2,6 +2,7 @@
 // /zim/<file>/<namespace>/<path> straight out of OPFS.
 import { precacheAndRoute } from 'workbox-precaching'
 import { openZim, findByUrl, readEntry, mainEntry, entryAt } from './zim.js'
+import { getStoredFile } from './db.js'
 
 precacheAndRoute(self.__WB_MANIFEST)
 self.addEventListener('install', (e) => {
@@ -23,9 +24,7 @@ const ASSET_CACHE = 'map-assets'
 const zims = new Map()
 async function getZim(name) {
   if (!zims.has(name)) {
-    const dir = await navigator.storage.getDirectory()
-    const file = await (await dir.getFileHandle(name)).getFile()
-    zims.set(name, openZim(file))
+    zims.set(name, getStoredFile(name).then(openZim))
   }
   return zims.get(name)
 }
