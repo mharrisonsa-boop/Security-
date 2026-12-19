@@ -1,5 +1,5 @@
 // Same curated lists the NOMAD server uses, minus anything too big for a phone.
-// Maps: South Africa only, by province. Province files are not built yet (url: null).
+// Maps: South Africa only, by province. Built by .github/workflows/build-za-maps.yml onto the za-maps release.
 import categories from '../collections/kiwix-categories.json'
 import wikipedia from '../collections/wikipedia.json'
 
@@ -7,9 +7,10 @@ const MAX_MB = 4000
 const fileName = (url) => url.split('/').pop()
 const item = (r) => ({ ...r, file: fileName(r.url) })
 
+const MAPS_BASE = 'https://github.com/mharrisonsa-boop/Security-/releases/download/za-maps/'
 const PROVINCES = [
-  'Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo',
-  'Mpumalanga', 'North West', 'Northern Cape', 'Western Cape',
+  ['Eastern Cape', 80], ['Free State', 120], ['Gauteng', 31], ['KwaZulu-Natal', 92], ['Limpopo', 45],
+  ['Mpumalanga', 54], ['North West', 32], ['Northern Cape', 38], ['Western Cape', 59],
 ]
 
 export const catalog = [
@@ -23,13 +24,9 @@ export const catalog = [
   })),
   {
     name: 'Maps: South Africa (by province)',
-    items: PROVINCES.map((p) => ({
-      id: 'za-' + p.toLowerCase().replace(/ /g, '-'),
-      title: p,
-      description: 'Topographic and street maps for ' + p + '.',
-      url: null,
-      size_mb: null,
-      file: 'za-' + p.toLowerCase().replace(/ /g, '-') + '.pmtiles',
-    })),
+    items: PROVINCES.map(([p, mb]) => {
+      const slug = 'za-' + p.toLowerCase().replace(/ /g, '-')
+      return { id: slug, title: p, description: 'Offline map of ' + p + '.', url: MAPS_BASE + slug + '.pmtiles', size_mb: mb, file: slug + '.pmtiles' }
+    }),
   },
 ].filter((g) => g.items.length)
