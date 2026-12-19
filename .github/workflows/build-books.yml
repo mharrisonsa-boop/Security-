@@ -1,0 +1,26 @@
+name: Mirror starter books
+
+# Copies two small Kiwix books onto the "books" release so the phone app can download them.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Download books
+        run: |
+          mkdir -p out
+          curl -sfL -o out/zimgit-medicine_en_2024-08.zim https://download.kiwix.org/zim/other/zimgit-medicine_en_2024-08.zim
+          curl -sfL -o out/wikipedia_en_top_mini_2026-06.zim https://download.kiwix.org/zim/wikipedia/wikipedia_en_top_mini_2026-06.zim
+          ls -la out
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view books >/dev/null 2>&1 || gh release create books --title "Starter books" --notes "Mirrored from download.kiwix.org for the NOMAD mobile app." --prerelease
+          gh release upload books out/*.zim --clobber
