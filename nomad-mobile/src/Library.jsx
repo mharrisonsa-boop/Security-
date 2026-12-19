@@ -5,6 +5,7 @@ import { downloadUrl, importFile, removeFile, storageInfo, fmtSize } from './sto
 export default function Library({ files, refresh, onOpen }) {
   const [busy, setBusy] = useState({}) // file name -> { pct, abort }
   const [error, setError] = useState('')
+  const [errorLink, setErrorLink] = useState(null)
   const [info, setInfo] = useState(null)
   const picker = useRef()
   const have = new Set(files.map((f) => f.name))
@@ -16,14 +17,17 @@ export default function Library({ files, refresh, onOpen }) {
 
   async function download(item) {
     setError('')
+    setErrorLink(null)
     const ctl = new AbortController()
     track(item.file, 0, ctl)
     try {
       await downloadUrl(item.url, item.file, (d, t) => track(item.file, t ? Math.round((d / t) * 100) : null, ctl), ctl.signal)
       refresh()
     } catch (e) {
-      if (e.name !== 'AbortError')
-        setError(`Could not download "${item.title}" here (${e.message}). Download it in your browser, then use "Add file from phone".`)
+      if (e.name !== 'AbortError') {
+        setError(`Could not download "${item.title}" inside the app (${e.message}). Tap the link to download the file, then use "Add file from phone".`)
+        setErrorLink({ url: item.url, file: item.file })
+      }
     } finally {
       untrack(item.file)
     }
@@ -88,6 +92,7 @@ export default function Library({ files, refresh, onOpen }) {
         <button className="wide" onClick={() => picker.current.click()}>Add file from phone (.zim or .pmtiles)</button>
         <input ref={picker} type="file" accept=".zim,.pmtiles" multiple hidden onChange={onPick} />
         {error && <p className="error" role="alert">{error}</p>}
+        {errorLink && <p><a className="dl" href={errorLink.url} download={errorLink.file}>Download {errorLink.file}</a></p>}
       </section>
 
       <section>
