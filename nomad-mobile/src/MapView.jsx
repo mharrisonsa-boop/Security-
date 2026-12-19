@@ -34,6 +34,7 @@ export default function MapView({ files }) {
   const el = useRef()
   const maps = files.filter((f) => f.kind === 'pmtiles')
   const [pos, setPos] = useState(null)
+  const [problem, setProblem] = useState('')
 
   useEffect(() => {
     if (!maps.length) return
@@ -54,8 +55,9 @@ export default function MapView({ files }) {
       localStorage.setItem('nomad:map-view', JSON.stringify({ center: map.getCenter().toArray(), zoom: map.getZoom() }))
     )
     // Jump to the first region the first time.
-    if (!saved) new PMTiles(new FileSource(maps[0].file)).getHeader().then((h) =>
-      map.fitBounds([[h.minLon, h.minLat], [h.maxLon, h.maxLat]], { duration: 0 }))
+    if (!saved) new PMTiles(new FileSource(maps[0].file)).getHeader()
+      .then((h) => map.fitBounds([[h.minLon, h.minLat], [h.maxLon, h.maxLat]], { duration: 0 }))
+      .catch(() => setProblem(`Could not open ${maps[0].name}. The file may be damaged. Delete it and add it again.`))
     return () => map.remove()
   }, [maps.map((m) => m.name).join('|')])
 
@@ -65,6 +67,7 @@ export default function MapView({ files }) {
   return (
     <div className="mapwrap">
       <div ref={el} className="map" />
+      {problem && <p className="error coords" role="alert">{problem}</p>}
       {pos && (
         <div className="coords">
           {pos.latitude.toFixed(5)}, {pos.longitude.toFixed(5)} · ±{Math.round(pos.accuracy)} m
