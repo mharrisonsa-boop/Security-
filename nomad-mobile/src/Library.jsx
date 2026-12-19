@@ -9,6 +9,7 @@ export default function Library({ files, refresh, onOpen }) {
   const [info, setInfo] = useState(null)
   const picker = useRef()
   const have = new Set(files.map((f) => f.name))
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
 
   useEffect(() => { storageInfo().then(setInfo).catch(() => {}) }, [files])
 
@@ -64,6 +65,18 @@ export default function Library({ files, refresh, onOpen }) {
           <p>Offline knowledge and maps</p>
         </div>
       </header>
+
+      {!standalone && (
+        <section className="start">
+          <h2>Start here</h2>
+          <ol>
+            <li><b>Install:</b> Chrome: tap ⋮ (top right), then "Add to Home screen". Safari: tap Share, then "Add to Home Screen". Open NOMAD from that icon from now on.</li>
+            <li><b>Get a book:</b> tap Get next to Medical Library. Wi-Fi recommended.</li>
+            <li><b>If it fails:</b> tap the green Download button, then "Add file from phone" and pick the file from Downloads.</li>
+            <li><b>Test offline:</b> turn on airplane mode, open the Read tab.</li>
+          </ol>
+        </section>
+      )}
 
       <section>
         <h2>On this phone</h2>
